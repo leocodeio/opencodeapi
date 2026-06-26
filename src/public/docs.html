@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Docs - OpenCode API</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar (same as index) -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          OpenCode
+        </h1>
+        <div class="connect-badge" id="connectBadge">
+          <span class="dot"></span>
+          <span id="connectText">Checking</span>
+        </div>
+      </div>
+
+      <div class="model-selector">
+        <label>API Reference</label>
+        <div style="font-size:12px;color:var(--text-muted);padding:4px 0">
+          Version 1.0 &middot; Local
+        </div>
+      </div>
+
+      <div class="sessions-list">
+        <div class="section-title">On this page</div>
+        <a href="#overview" class="session-item" style="text-decoration:none">
+          <span class="icon">&bull;</span>
+          <span class="name">Overview</span>
+        </a>
+        <a href="#auth" class="session-item" style="text-decoration:none">
+          <span class="icon">&bull;</span>
+          <span class="name">Authentication</span>
+        </a>
+        <a href="#endpoints" class="session-item" style="text-decoration:none">
+          <span class="icon">&bull;</span>
+          <span class="name">Endpoints</span>
+        </a>
+        <a href="#opencode-api" class="session-item" style="text-decoration:none">
+          <span class="icon">&bull;</span>
+          <span class="name">OpenCode REST API</span>
+        </a>
+        <a href="#examples" class="session-item" style="text-decoration:none">
+          <span class="icon">&bull;</span>
+          <span class="name">Examples</span>
+        </a>
+        <a href="#errors" class="session-item" style="text-decoration:none">
+          <span class="icon">&bull;</span>
+          <span class="name">Error Handling</span>
+        </a>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="nav-btn" onclick="window.location.href='/'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;vertical-align:text-bottom;margin-right:4px">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          Chat
+        </button>
+        <button class="nav-btn active" onclick="window.location.href='/docs'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;vertical-align:text-bottom;margin-right:4px">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          API Docs
+        </button>
+      </div>
+    </aside>
+
+    <!-- Docs content -->
+    <main class="main-content">
+      <div class="docs-page" id="docsContent">
+        <h1>OpenCode API Documentation</h1>
+        <p class="subtitle">
+          A local API proxy that connects to your OpenCode server. Use these endpoints
+          to list AI models, manage sessions, and send chat messages programmatically.
+        </p>
+
+        <!-- Overview -->
+        <section id="overview">
+          <h2>Overview</h2>
+          <p>
+            This API acts as a bridge between your applications and the OpenCode server running locally.
+            All API requests require an <code>X-API-Key</code> header for authentication, which is
+            configured in the <code>.env</code> file.
+          </p>
+          <p>
+            <strong>Base URL:</strong> <code>http://localhost:3000</code>
+          </p>
+          <p>
+            The API uses standard HTTP response codes and returns JSON responses.
+            Streaming is not yet supported — all responses are synchronous.
+          </p>
+        </section>
+
+        <!-- Authentication -->
+        <section id="auth">
+          <h2>Authentication</h2>
+          <p>
+            Every API request <strong>must</strong> include the <code>X-API-Key</code> header.
+            The key is configured in your <code>.env</code> file and is shared across all apps
+            that need access to this proxy.
+          </p>
+
+          <div class="key-warning">
+            <strong>&#9888; Security Note:</strong> This proxy is intended for local development only.
+            Do not expose it to the public internet. The API key is a simple shared secret.
+          </div>
+
+          <pre><code># Set your API key in .env
+X_API_KEY=your-secret-api-key
+
+# Use it in requests
+curl -H "X-API-Key: your-secret-api-key" http://localhost:3000/api/providers</code></pre>
+
+          <p>One exception: the <code>GET /api/health</code> endpoint is public and does not require a key.</p>
+        </section>
+
+        <!-- Endpoints -->
+        <section id="endpoints">
+          <h2>Endpoints</h2>
+
+          <div class="endpoint">
+            <span class="method get">GET</span>
+            <div class="path">/api/providers</div>
+            <div class="desc">List all providers and their available models from OpenCode.</div>
+            <pre><code>// Response
+{
+  "providers": [
+    {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "models": {
+        "claude-sonnet-4-20250514": {
+          "id": "claude-sonnet-4-20250514",
+          "name": "Claude Sonnet 4",
+          "limit": { "context": 200000, "output": 8192 },
+          "capabilities": { "toolcall": true, "reasoning": true },
+          "status": "active"
+        }
+      }
+    }
+  ],
+  "default": { "provider": "anthropic", "model": "claude-sonnet-4-20250514" }
+}</code></pre>
+          </div>
+
+          <div class="endpoint">
+            <span class="method get">GET</span>
+            <div class="path">/api/sessions</div>
+            <div class="desc">List all existing sessions.</div>
+            <pre><code>// Response
+[
+  {
+    "id": "session-id",
+    "title": "My Session",
+    "time": { "created": 1712345678, "updated": 1712345679 }
+  }
+]</code></pre>
+          </div>
+
+          <div class="endpoint">
+            <span class="method post">POST</span>
+            <div class="path">/api/chat</div>
+            <div class="desc">Send a message to OpenCode and receive an AI response.</div>
+            <pre><code>// Request body
+{
+  "message": "Hello, what can you do?",
+  "sessionId": "optional-existing-session-id"
+}
+
+// Response
+{
+  "status": "ok",
+  "sessionId": "session-id",
+  "response": {
+    "info": {
+      "role": "assistant",
+      "modelID": "claude-sonnet-4-20250514",
+      "providerID": "anthropic"
+      // ... message metadata
+    },
+    "parts": [
+      { "type": "text", "text": "Hello! I can help you with..." }
+    ]
+  }
+}</code></pre>
+          </div>
+
+          <div class="endpoint">
+            <span class="method get">GET</span>
+            <div class="path">/api/health</div>
+            <div class="desc">Check if the OpenCode server is reachable. <strong>Public</strong> (no API key needed).</div>
+            <pre><code>// Response (healthy)
+{ "status": "ok", "connected": true }
+
+// Response (unhealthy)
+{ "status": "error", "connected": false, "message": "connect ECONNREFUSED 127.0.0.1:4096" }</code></pre>
+          </div>
+        </section>
+
+        <!-- OpenCode REST API -->
+        <section id="opencode-api">
+          <h2>OpenCode REST API (Reference)</h2>
+          <p>
+            Under the hood, this proxy uses the <strong>OpenCode SDK</strong> to communicate with your
+            local OpenCode server at <code>http://localhost:4096</code>. You can also use the OpenCode
+            REST API directly in your applications using the SDK.
+          </p>
+
+          <h3>Installation</h3>
+          <pre><code>npm install @opencode-ai/sdk</code></pre>
+
+          <h3>Client Setup</h3>
+          <pre><code>import { createOpencodeClient } from '@opencode-ai/sdk';
+
+const client = createOpencodeClient({
+  baseURL: 'http://localhost:4096',
+});</code></pre>
+
+          <h3>Available Methods</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>session.list()</code></td><td>List all sessions</td></tr>
+              <tr><td><code>session.create({ body })</code></td><td>Create a new session</td></tr>
+              <tr><td><code>session.prompt({ path, body })</code></td><td>Send a message to a session</td></tr>
+              <tr><td><code>session.messages({ path })</code></td><td>List messages in a session</td></tr>
+              <tr><td><code>session.delete({ path })</code></td><td>Delete a session</td></tr>
+              <tr><td><code>config.providers()</code></td><td>List all providers/models</td></tr>
+              <tr><td><code>find.files({ query })</code></td><td>Search files</td></tr>
+              <tr><td><code>find.text({ query })</code></td><td>Search text in files</td></tr>
+              <tr><td><code>file.list()</code></td><td>List files in directory</td></tr>
+              <tr><td><code>file.read({ path })</code></td><td>Read a file</td></tr>
+            </tbody>
+          </table>
+
+          <h3>SDK Example: Chat</h3>
+          <pre><code>import { createOpencodeClient } from '@opencode-ai/sdk';
+
+const client = createOpencodeClient({
+  baseURL: 'http://localhost:4096',
+});
+
+// Create a session
+const session = await client.session.create({
+  body: { title: 'My Chat' }
+});
+
+// Send a message
+const response = await client.session.prompt({
+  path: { id: session.id },
+  body: {
+    parts: [{ type: 'text', text: 'Hello!' }]
+  }
+});
+
+console.log(response.parts[0].text);</code></pre>
+
+          <h3>SDK Example: List Models</h3>
+          <pre><code>import { createOpencodeClient } from '@opencode-ai/sdk';
+
+const client = createOpencodeClient({
+  baseURL: 'http://localhost:4096',
+});
+
+const { providers } = await client.config.providers();
+
+for (const provider of providers) {
+  console.log(`\n${provider.name}:`);
+  for (const [id, model] of Object.entries(provider.models)) {
+    console.log(`  - ${model.name} (ctx: ${model.limit.context})`);
+  }
+}</code></pre>
+        </section>
+
+        <!-- Examples -->
+        <section id="examples">
+          <h2>Code Examples</h2>
+
+          <h3>cURL</h3>
+          <pre><code># List all models
+curl -H "X-API-Key: your-secret-key" http://localhost:3000/api/providers
+
+# Send a chat message
+curl -X POST http://localhost:3000/api/chat \
+  -H "X-API-Key: your-secret-key" \
+  -H "Content-Type: application/json" \
+  -d '{"message": "Hello! What can you do?"}'
+
+# Health check (no key needed)
+curl http://localhost:3000/api/health</code></pre>
+
+          <h3>JavaScript (fetch)</h3>
+          <pre><code>const API_KEY = 'your-secret-key';
+const BASE = 'http://localhost:3000';
+
+async function getModels() {
+  const res = await fetch(`${BASE}/api/providers`, {
+    headers: { 'X-API-Key': API_KEY }
+  });
+  return res.json();
+}
+
+async function chat(message, sessionId) {
+  const res = await fetch(`${BASE}/api/chat`, {
+    method: 'POST',
+    headers: {
+      'X-API-Key': API_KEY,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ message, sessionId })
+  });
+  return res.json();
+}</code></pre>
+
+          <h3>Python</h3>
+          <pre><code>import requests
+
+API_KEY = "your-secret-key"
+BASE_URL = "http://localhost:3000"
+
+headers = {"X-API-Key": API_KEY}
+
+# List models
+response = requests.get(f"{BASE_URL}/api/providers", headers=headers)
+print(response.json())
+
+# Send a chat message
+response = requests.post(
+    f"{BASE_URL}/api/chat",
+    headers={**headers, "Content-Type": "application/json"},
+    json={"message": "Hello!"}
+)
+print(response.json())</code></pre>
+        </section>
+
+        <!-- Error Handling -->
+        <section id="errors">
+          <h2>Error Handling</h2>
+          <p>The API returns standard HTTP error codes:</p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>200</code></td><td>Success</td></tr>
+              <tr><td><code>400</code></td><td>Bad request (missing required fields)</td></tr>
+              <tr><td><code>401</code></td><td>Unauthorized (missing or invalid X-API-Key)</td></tr>
+              <tr><td><code>502</code></td><td>Bad gateway (OpenCode server unreachable)</td></tr>
+            </tbody>
+          </table>
+
+          <pre><code>// Error response shape
+{
+  "status": "error",
+  "message": "Failed to fetch providers. Is the OpenCode server running on localhost:4096?",
+  "detail": "connect ECONNREFUSED 127.0.0.1:4096"
+}</code></pre>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

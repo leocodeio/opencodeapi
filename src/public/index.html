@@ -30,6 +30,28 @@
         </select>
       </div>
 
+      <div class="sidebar-section">
+        <label class="toggle-row">
+          <span>Reasoning mode</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="reasoningToggle" />
+            <span class="toggle-slider"></span>
+          </label>
+        </label>
+        <p class="sidebar-hint">Enables chain-of-thought / extended thinking on supported models.</p>
+      </div>
+
+      <div class="sidebar-section" id="effortSection" style="display:none;">
+        <label for="effortSelect">Reasoning effort</label>
+        <select id="effortSelect">
+          <option value="">Auto</option>
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+        <p class="sidebar-hint">Controls how much the model thinks before responding.</p>
+      </div>
+
       <div class="sessions-list">
         <div class="section-title">Sessions</div>
         <div id="sessionsContainer">

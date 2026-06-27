@@ -103,9 +103,17 @@ export class OpenCodeService implements OnModuleInit {
   }
 
   /**
-   * Send a text message. Creates a session if none provided.
+   * Send a text message with optional model selection, reasoning mode, and reasoning effort.
+   * Creates a session if none provided.
    */
-  async sendMessage(message: string, sessionId?: string) {
+  async sendMessage(
+    message: string,
+    sessionId?: string,
+    providerId?: string,
+    modelId?: string,
+    reasoning?: boolean,
+    reasoningEffort?: 'low' | 'medium' | 'high',
+  ) {
     try {
       let id = sessionId;
 
@@ -121,13 +129,32 @@ export class OpenCodeService implements OnModuleInit {
         id = newSession.id;
       }
 
-      // Send message
+      // Build request body matching SessionChatParams from the OpenCode API.
+      // modelID and providerID are required by the API for selecting the correct model.
+      const body: Record<string, unknown> = {
+        parts: [{ type: 'text', text: message }],
+        modelID: modelId,
+        providerID: providerId,
+      };
+
+      // Reasoning mode — certain models (e.g. OpenAI o-series, DeepSeek R1)
+      // support a dedicated reasoning mode. When enabled, the server may
+      // opt into extended thinking / chain-of-thought generation.
+      if (reasoning) {
+        body.mode = 'reasoning';
+      }
+
+      // Reasoning effort — supported by models like o3-mini, o1-mini.
+      // Values: low, medium, high. Passed through to the AI SDK provider options.
+      if (reasoningEffort) {
+        body.reasoningEffort = reasoningEffort;
+      }
+
+      // Send message via the OpenCode session/message endpoint
       const promptRes = await fetch(`${this.apiBase}/session/${id}/message`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          parts: [{ type: 'text', text: message }],
-        }),
+        body: JSON.stringify(body),
       });
 
       if (!promptRes.ok) throw new Error(`Prompt returned ${promptRes.status}`);

@@ -81,10 +81,19 @@ export class OpenCodeController {
   /**
    * POST /api/chat
    * Send a message to OpenCode and get a response.
+   * Supports model selection, reasoning mode, and reasoning effort.
    */
   @Post('chat')
   async sendMessage(
-    @Body() body: { message: string; sessionId?: string },
+    @Body()
+    body: {
+      message: string;
+      sessionId?: string;
+      providerId?: string;
+      modelId?: string;
+      reasoning?: boolean;
+      reasoningEffort?: 'low' | 'medium' | 'high';
+    },
   ) {
     if (!body.message || typeof body.message !== 'string') {
       throw new HttpException(
@@ -97,6 +106,10 @@ export class OpenCodeController {
       const result = await this.openCodeService.sendMessage(
         body.message,
         body.sessionId,
+        body.providerId,
+        body.modelId,
+        body.reasoning,
+        body.reasoningEffort,
       );
       return {
         status: 'ok',

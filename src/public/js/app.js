@@ -13,6 +13,9 @@ const $ = (id) => document.getElementById(id);
 const connectBadge = $('connectBadge');
 const connectText = $('connectText');
 const modelSelect = $('modelSelect');
+const reasoningToggle = $('reasoningToggle');
+const effortSelect = $('effortSelect');
+const effortSection = $('effortSection');
 const messagesArea = $('messagesArea');
 const messageInput = $('messageInput');
 const sendBtn = $('sendBtn');
@@ -31,6 +34,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Enable send btn when input has text
   messageInput.addEventListener('input', () => {
     sendBtn.disabled = !messageInput.value.trim();
+  });
+
+  // Show/hide effort selector when reasoning toggled
+  reasoningToggle.addEventListener('change', () => {
+    effortSection.style.display = reasoningToggle.checked ? 'block' : 'none';
   });
 });
 
@@ -221,6 +229,10 @@ async function sendMessage() {
       body: JSON.stringify({
         message: text,
         sessionId: state.currentSessionId || undefined,
+        providerId,
+        modelId,
+        reasoning: reasoningToggle.checked || undefined,
+        reasoningEffort: reasoningToggle.checked ? effortSelect.value || undefined : undefined,
       }),
     });
 

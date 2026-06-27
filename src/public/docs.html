@@ -93,7 +93,7 @@
             configured in the <code>.env</code> file.
           </p>
           <p>
-            <strong>Base URL:</strong> <code>http://localhost:3000</code>
+            <strong>Base URL:</strong> <code>http://localhost:8000</code>
           </p>
           <p>
             The API uses standard HTTP response codes and returns JSON responses.
@@ -119,7 +119,7 @@
 X_API_KEY=your-secret-api-key
 
 # Use it in requests
-curl -H "X-API-Key: your-secret-api-key" http://localhost:3000/api/providers</code></pre>
+curl -H "X-API-Key: your-secret-api-key" http://localhost:8000/api/providers</code></pre>
 
           <p>One exception: the <code>GET /api/health</code> endpoint is public and does not require a key.</p>
         </section>
@@ -174,7 +174,11 @@ curl -H "X-API-Key: your-secret-api-key" http://localhost:3000/api/providers</co
             <pre><code>// Request body
 {
   "message": "Hello, what can you do?",
-  "sessionId": "optional-existing-session-id"
+  "sessionId": "optional-existing-session-id",
+  "providerId": "anthropic",
+  "modelId": "claude-sonnet-4-20250514",
+  "reasoning": true,
+  "reasoningEffort": "high"
 }
 
 // Response
@@ -185,7 +189,7 @@ curl -H "X-API-Key: your-secret-api-key" http://localhost:3000/api/providers</co
     "info": {
       "role": "assistant",
       "modelID": "claude-sonnet-4-20250514",
-      "providerID": "anthropic"
+      "providerID": "anthropic",
       // ... message metadata
     },
     "parts": [
@@ -293,20 +297,26 @@ for (const provider of providers) {
 
           <h3>cURL</h3>
           <pre><code># List all models
-curl -H "X-API-Key: your-secret-key" http://localhost:3000/api/providers
+curl -H "X-API-Key: your-secret-key" http://localhost:8000/api/providers
 
-# Send a chat message
-curl -X POST http://localhost:3000/api/chat \
+# Send a chat message (with model selection & reasoning)
+curl -X POST http://localhost:8000/api/chat \
   -H "X-API-Key: your-secret-key" \
   -H "Content-Type: application/json" \
-  -d '{"message": "Hello! What can you do?"}'
+  -d '{
+    "message": "Hello! What can you do?",
+    "providerId": "anthropic",
+    "modelId": "claude-sonnet-4-20250514",
+    "reasoning": true,
+    "reasoningEffort": "high"
+  }'
 
 # Health check (no key needed)
-curl http://localhost:3000/api/health</code></pre>
+curl http://localhost:8000/api/health</code></pre>
 
           <h3>JavaScript (fetch)</h3>
           <pre><code>const API_KEY = 'your-secret-key';
-const BASE = 'http://localhost:3000';
+const BASE = 'http://localhost:8000';
 
 async function getModels() {
   const res = await fetch(`${BASE}/api/providers`, {
@@ -315,14 +325,21 @@ async function getModels() {
   return res.json();
 }
 
-async function chat(message, sessionId) {
+async function chat(message, sessionId, providerId, modelId, reasoning, reasoningEffort) {
   const res = await fetch(`${BASE}/api/chat`, {
     method: 'POST',
     headers: {
       'X-API-Key': API_KEY,
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({ message, sessionId })
+    body: JSON.stringify({
+      message,
+      sessionId,
+      providerId,
+      modelId,
+      reasoning,
+      reasoningEffort
+    })
   });
   return res.json();
 }</code></pre>
@@ -331,7 +348,7 @@ async function chat(message, sessionId) {
           <pre><code>import requests
 
 API_KEY = "your-secret-key"
-BASE_URL = "http://localhost:3000"
+BASE_URL = "http://localhost:8000"
 
 headers = {"X-API-Key": API_KEY}
 
@@ -339,11 +356,17 @@ headers = {"X-API-Key": API_KEY}
 response = requests.get(f"{BASE_URL}/api/providers", headers=headers)
 print(response.json())
 
-# Send a chat message
+# Send a chat message with model selection & reasoning
 response = requests.post(
     f"{BASE_URL}/api/chat",
     headers={**headers, "Content-Type": "application/json"},
-    json={"message": "Hello!"}
+    json={
+        "message": "Hello!",
+        "providerId": "anthropic",
+        "modelId": "claude-sonnet-4-20250514",
+        "reasoning": True,
+        "reasoningEffort": "high",
+    }
 )
 print(response.json())</code></pre>
         </section>

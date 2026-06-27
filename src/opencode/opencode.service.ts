@@ -88,6 +88,21 @@ export class OpenCodeService implements OnModuleInit {
   }
 
   /**
+   * Fetch all messages for a session.
+   */
+  async getSessionMessages(sessionId: string) {
+    try {
+      const res = await fetch(`${this.apiBase}/session/${sessionId}/message`);
+      if (!res.ok) throw new Error(`OpenCode server returned ${res.status}`);
+      const data = await res.json();
+      return data;
+    } catch (error) {
+      this.logger.error('Failed to fetch session messages', error);
+      throw error;
+    }
+  }
+
+  /**
    * Send a text message. Creates a session if none provided.
    */
   async sendMessage(message: string, sessionId?: string) {

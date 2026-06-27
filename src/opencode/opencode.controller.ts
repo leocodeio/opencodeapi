@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Body,
+  Param,
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
@@ -49,6 +50,27 @@ export class OpenCodeController {
         {
           status: 'error',
           message: 'Failed to list sessions',
+          detail: error.message,
+        },
+        HttpStatus.BAD_GATEWAY,
+      );
+    }
+  }
+
+  /**
+   * GET /api/sessions/:id/messages
+   * Returns all messages for a specific session.
+   */
+  @Get('sessions/:id/messages')
+  async getSessionMessages(@Param('id') id: string) {
+    try {
+      const messages = await this.openCodeService.getSessionMessages(id);
+      return messages;
+    } catch (error) {
+      throw new HttpException(
+        {
+          status: 'error',
+          message: 'Failed to fetch session messages',
           detail: error.message,
         },
         HttpStatus.BAD_GATEWAY,

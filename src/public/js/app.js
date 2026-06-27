@@ -146,14 +146,44 @@ async function loadSessions() {
   }
 }
 
-function switchSession(sessionId) {
+async function switchSession(sessionId) {
   state.currentSessionId = sessionId;
   state.messages = [];
-  messagesArea.innerHTML = `
-    <div class="welcome-screen" style="justify-content:flex-start;padding-top:40px">
-      <h2>Continue Session</h2>
-      <p>Send a message to continue this conversation.</p>
-    </div>`;
+  messagesArea.innerHTML = '';
+
+  try {
+    const res = await fetch(`/api/sessions/${sessionId}/messages`, {
+      headers: apiHeaders(),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const messages = await res.json();
+
+    if (!messages || messages.length === 0) {
+      messagesArea.innerHTML = `
+        <div class="welcome-screen" style="justify-content:flex-start;padding-top:40px">
+          <h2>Continue Session</h2>
+          <p>Send a message to continue this conversation.</p>
+        </div>`;
+    } else {
+      for (const msg of messages) {
+        const role = msg.info?.role === 'user' ? 'user' : 'assistant';
+        const text = (msg.parts || [])
+          .filter(p => p.type === 'text')
+          .map(p => p.text || '')
+          .join('\n');
+        if (text) {
+          appendMessage(role, text);
+        }
+      }
+    }
+  } catch {
+    messagesArea.innerHTML = `
+      <div class="welcome-screen" style="justify-content:flex-start;padding-top:40px">
+        <h2>Continue Session</h2>
+        <p>Could not load messages. Send a message to continue.</p>
+      </div>`;
+  }
+
   loadSessions();
 }
 
